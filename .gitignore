@@ -1,0 +1,16 @@
+# data is not stored in git
+data/raw/*
+data/processed/*
+data/synthetic/*
+!data/**/.gitkeep
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+# models
+models/*.pkl
+*.joblib
+.env
+.DS_Store

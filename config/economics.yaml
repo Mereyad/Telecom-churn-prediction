@@ -1,0 +1,27 @@
+# Economic assumptions for the "Operator X" case.
+# To recalculate the project for a specific company, replace the values here.
+# All amounts are in tenge (KZT).
+
+operator:
+  name: "Operator X"
+  subscribers: 10_000_000        # subscriber base size
+  arpu_month: 2000               # average revenue per subscriber per month, KZT
+  monthly_churn_rate: 0.025      # real monthly churn rate (not the churn share in the Cell2Cell sample)
+
+subscriber_value:
+  margin: 0.60                   # margin on subscriber revenue
+  horizon_months: 12             # value horizon of a retained subscriber, months
+
+campaign:
+  contact_cost:
+    operator_call: 250           # call-center agent call, KZT
+    sms_push: 5                  # SMS or push notification, KZT
+  bonus_cost: 1000               # cost of the retention bonus, KZT
+  save_rate: 0.25                # share of churners successfully retained
+  loyal_take_rate: 0.50          # share of loyal subscribers who also take the bonus
+
+sensitivity:                     # ranges for sensitivity analysis (stage 8)
+  arpu_month: [1800, 3000]
+  margin: [0.40, 0.80]
+  save_rate: [0.10, 0.40]
+  monthly_churn_rate: [0.015, 0.04]

@@ -9,3 +9,5 @@ How to get it:
 
 `cell2celltrain.csv`: about 51 K subscribers with a `Churn` label (Yes/No). This is the file the project uses.
 `cell2cellholdout.csv`: about 20 K subscribers; its churn labels are empty.
+
+`synthetic/` is filled by `notebooks/03_synthetic_logs.ipynb`: `usage_monthly.parquet` and `billing_monthly.parquet`, 6 months per subscriber. It's generated, not real data.

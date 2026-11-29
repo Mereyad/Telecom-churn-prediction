@@ -12,7 +12,7 @@ Not done yet. I'll add the campaign size, profit in KZT and main churn drivers h
 
 1. Business problem and metrics in KZT, see [docs/01_business_problem.md](docs/01_business_problem.md). Done.
 2. Loading the data, describing the columns, quality checks, see [notebooks/02_data_overview.ipynb](notebooks/02_data_overview.ipynb). Done.
-3. Synthetic monthly logs of calls, data and payments (numpy, DuckDB).
+3. Synthetic monthly logs of calls, data and payments in KZT, see [notebooks/03_synthetic_logs.ipynb](notebooks/03_synthetic_logs.ipynb). Done.
 4. EDA: who churns and why.
 5. Feature table in SQL (DuckDB).
 6. Models: logistic regression as a baseline, then LightGBM and CatBoost, tuned with Optuna.

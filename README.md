@@ -1,63 +1,62 @@
-# Telecom Customer Churn Prediction
+# Telecom churn prediction
 
-**Case:** a hypothetical "Operator X", a mobile operator in Kazakhstan (~10 M subscribers). **Goal:** identify subscribers likely to leave for a competitor (including via number porting) and choose whom to include in a retention campaign so that it delivers maximum profit in KZT.
+I'm building a churn model for a mobile operator and then using it to decide who should get a retention offer. The goal isn't just a good AUC, it's to show how much money a targeted retention campaign can save compared to sending offers to everyone.
 
-**Data:** Cell2Cell, about 51 K subscribers of a US mobile operator with a churn label ([how to download](data/README.md)). Money is calculated for Operator X using Kazakhstan market parameters (ARPU KZT 2,000). All economic assumptions live in [`config/economics.yaml`](config/economics.yaml) and can easily be replaced with a specific company's figures.
+The case is a made-up "Operator X" in Kazakhstan with about 10 M subscribers. I picked Kazakhstan because that's the market I want to work in. Real operators don't publish subscriber-level data, so the model is trained on Cell2Cell, a public dataset from a US mobile operator (~51 K subscribers with a churn label). The money part uses Kazakhstan numbers (ARPU 2,000 KZT a month). All the assumptions are in `config/economics.yaml`, so they're easy to change.
 
-## Key Result
+## Results
 
-_To be filled in after stage 7: optimal campaign size, profit in KZT, top churn drivers._
+Not done yet. I'll add the campaign size, profit in KZT and main churn drivers here after stage 8.
 
-## Stages
+## Plan
 
-| # | Stage | Tools | Status |
-|---|---|---|---|
-| 1 | [Business problem and metrics in KZT](docs/01_business_problem.md) | | ✅ |
-| 2 | Cell2Cell data: loading, description, quality checks | pandas | ⏳ |
-| 3 | Synthetic layer: monthly calls, data traffic and payments in KZT | numpy, DuckDB | ⏳ |
-| 4 | EDA: who churns and why | SQL, pandas, plotly | ⏳ |
-| 5 | Feature mart (usage trends, payment discipline) | SQL (DuckDB) | ⏳ |
-| 6 | Models: baseline, LightGBM, CatBoost, hyperparameter tuning | scikit-learn, Optuna | ⏳ |
-| 7 | Interpretation: churn drivers | SHAP | ⏳ |
-| 8 | Economic impact of the retention campaign | pandas | ⏳ |
-| 9 | Campaign A/B test: design and simulation | scipy, statsmodels | ⏳ |
-| 10 | Demo, model API and final conclusions | Streamlit, FastAPI, Docker | ⏳ |
+1. Business problem and metrics in KZT, see [docs/01_business_problem.md](docs/01_business_problem.md). Done.
+2. Loading the data, describing the columns, quality checks, see [notebooks/02_data_overview.ipynb](notebooks/02_data_overview.ipynb). Done.
+3. Synthetic monthly logs of calls, data and payments (numpy, DuckDB).
+4. EDA: who churns and why.
+5. Feature table in SQL (DuckDB).
+6. Models: logistic regression as a baseline, then LightGBM and CatBoost, tuned with Optuna.
+7. Churn drivers with SHAP.
+8. Campaign economics: who to contact and how much it earns.
+9. A/B test design for the campaign, with a simulation.
+10. Streamlit demo and a FastAPI service in Docker.
 
-**Also in scope:** a FastAPI model API in a Docker container in stage 10. Statistics (calibration, confidence intervals, tests) are used throughout all stages.
+## About the synthetic data
 
-## Possible Improvements
-
-- Monthly scoring pipeline on Airflow.
-- Data drift and model quality monitoring (Evidently).
-- API deployment to the cloud (GCP or AWS free tier).
-- Review of arXiv papers on churn and uplift modeling.
-- Uplift model trained on data from a real campaign A/B test.
+Cell2Cell only has one row per subscriber, but a real operator has monthly logs. I couldn't find public logs like that, so in stage 3 I generate 6 months of calls, data and payments from the Cell2Cell numbers (minutes, revenue, usage change, dropped calls, care calls). The generator doesn't look at the churn label, so the model can't just learn it back. Anything based on these logs is marked as synthetic.
 
 ## Data
 
-- **Cell2Cell** (real mobile operator data, ~51 K subscribers with a churn label): the foundation of the project, [how to download](data/README.md).
-- **Synthetic monthly logs** of calls, data traffic and payments over 6 months. Such logs are not publicly available, so they are generated from Cell2Cell aggregates (minutes, revenue, change in usage, dropped calls, customer care calls). The generator does not use the churn label directly, so the model cannot "learn the generator". All results on this layer are marked as obtained on synthetic data.
+Cell2Cell from Kaggle. How to download it is in [data/README.md](data/README.md). The CSV files aren't in the repo.
 
-## Project Structure
-
-```
-├── data/            raw/, synthetic/, processed/ (data is not in git)
-├── sql/             SQL queries for the feature mart
-├── config/          economics.yaml: ARPU, churn, margin and campaign parameters
-├── docs/            business problem and conclusions
-├── notebooks/       notebooks by stage
-├── src/             reusable code
-├── reports/figures/ charts
-├── app/             Streamlit demo
-├── api/             FastAPI service and Dockerfile
-└── requirements.txt
-```
-
-## How to Run
+## Running it
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate      # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-# put the data into data/raw/ (see data/README.md)
 jupyter notebook notebooks/
 ```
+
+Put the CSV files into `data/raw/` first. Notebooks are numbered by stage and should be run in order.
+
+## Folders
+
+```
+data/         raw/, synthetic/, processed/ (not in git)
+notebooks/    one notebook per stage
+src/          code shared between notebooks
+sql/          feature queries
+config/       economic assumptions
+docs/         business problem and conclusions
+reports/      figures
+app/          Streamlit demo
+api/          FastAPI service
+```
+
+## Ideas for later
+
+- Monthly scoring on Airflow
+- Drift monitoring with Evidently
+- Deploying the API to a cloud free tier
+- An uplift model, if I ever get data from a real campaign

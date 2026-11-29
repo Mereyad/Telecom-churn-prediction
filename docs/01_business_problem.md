@@ -1,99 +1,102 @@
-# 1. Business Problem
+# 1. Business problem
 
-## 1.1 Context
+## Context
 
-**Case.** The project solves a problem for a single company: a hypothetical **"Operator X"**, a mobile operator in Kazakhstan with about 10 million subscribers. Its CRM team wants to find, every month, the subscribers who are about to leave for a competitor and retain them with a personalized offer.
+The case is a made-up mobile operator in Kazakhstan, "Operator X", with about 10 M subscribers. Its CRM team wants to find, every month, the subscribers who are about to leave for a competitor and try to keep them with an offer.
 
-**What counts as churn.** A subscriber leaving for a competitor: porting their number to another operator (MNP) or switching to another operator's SIM card and no longer using ours. The market is saturated: almost every resident already has a SIM card, and number porting takes one day. As a result, a new Operator X subscriber is most often a competitor's churned subscriber, and **retaining an existing customer is cheaper than winning one from a competitor**.
+By churn I mean a subscriber leaving for a competitor: either porting the number (MNP) or moving to another operator's SIM and not using ours anymore. The market is saturated, almost everyone already has a SIM card, and porting a number takes a day. So most new subscribers are people who left a competitor, and keeping an existing customer is cheaper than winning one back.
 
-**Market and competitors.** Kazakhstan has many mobile brands, but only three operator groups run their own mobile networks. All other brands belong to these groups. Their public figures are used only as a **benchmark for Operator X's assumptions**:
+### Market
+
+There are a lot of mobile brands in Kazakhstan, but only three groups have their own networks. I use their public numbers only as a reference for Operator X's assumptions.
 
 | Group (owner) | Brands | Mobile subscribers | 2025 revenue | EBITDA margin | Mobile ARPU per month |
 |---|---|---|---|---|---|
-| Beeline Kazakhstan (VEON) | Beeline, izi | 11.8 M (43% of the market) | KZT 425.6 bn | 50.1% | not disclosed separately |
+| Beeline Kazakhstan (VEON) | Beeline, izi | 11.8 M (43% of the market) | KZT 425.6 bn | 50.1% | not disclosed |
 | Kcell (Kazakhtelecom group) | Kcell, activ | 8.67 M | KZT 262 bn | 40.7% | KZT 1,834 |
-| Mobile Telecom-Service (owned by Qatar's Power International Holding since 2025) | Tele2, Altel | over 10 M (company data, 2026) | not disclosed | not disclosed | not disclosed |
+| Mobile Telecom-Service (Power International Holding, Qatar, since 2025) | Tele2, Altel | 10 M+ (company data, 2026) | not disclosed | not disclosed | not disclosed |
 
-Sources: [VEON Integrated Annual Report 2025](https://www.veon.com/integrated-annual-report-2025/), [Tengrinews, 17.04.2026 (in Russian)](https://tengrinews.kz/kazakhstan_news/104-milliarda-tenge-otrasl-Beeline-rasskazali-ejegodnom-597254/), [Kcell press release, 30.03.2026 (KASE)](https://kase.kz/files/emitters/KCEL/kcel_relizs_300326_1.pdf), [Orda.kz on the sale of Tele2/Altel](https://en.orda.kz/kazakhtelecom-completes-sale-of-tele2-and-altel-4567/), [Forbes.kz, 24.02.2026 (in Russian)](https://forbes.kz/articles/tele2altel-posle-prihoda-katarskogo-investora-chto-izmenilos-za-pervyy-god-2a2b1d), [Digital Business, 27.08.2026 (in Russian)](https://digitalbusiness.kz/2026-08-27/kak-tele2-menyaet-tsifrovuyu-zhizn-kazahstantsev/). Tele2/Altel is a private company and does not disclose financials. Operators count subscribers using different methodologies (many people have two SIM cards), so the total exceeds the country's population.
+Sources: [VEON Integrated Annual Report 2025](https://www.veon.com/integrated-annual-report-2025/), [Tengrinews, 17.04.2026 (RU)](https://tengrinews.kz/kazakhstan_news/104-milliarda-tenge-otrasl-Beeline-rasskazali-ejegodnom-597254/), [Kcell press release, 30.03.2026 (KASE)](https://kase.kz/files/emitters/KCEL/kcel_relizs_300326_1.pdf), [Orda.kz on the Tele2/Altel sale](https://en.orda.kz/kazakhtelecom-completes-sale-of-tele2-and-altel-4567/), [Forbes.kz, 24.02.2026 (RU)](https://forbes.kz/articles/tele2altel-posle-prihoda-katarskogo-investora-chto-izmenilos-za-pervyy-god-2a2b1d), [Digital Business, 27.08.2026 (RU)](https://digitalbusiness.kz/2026-08-27/kak-tele2-menyaet-tsifrovuyu-zhizn-kazahstantsev/).
 
-**What ARPU is.** ARPU (Average Revenue Per User) is the average monthly revenue per subscriber: total subscriber revenue divided by the number of subscribers. If an operator earned KZT 2 bn in a month from 1 M subscribers, its ARPU is KZT 2,000. This is the key "price" of a subscriber: when a subscriber leaves, the operator loses roughly one ARPU every month.
+Tele2/Altel is private and doesn't publish financials. Operators also count subscribers differently and many people have two SIMs, so the total is bigger than the population.
 
-**Operator X assumptions.** ARPU of **KZT 2,000 per month** (between the market benchmarks) and churn of **2.5% of the base per month** (operators do not publish it). With a base of 10 M, that is about **250 K churned subscribers per month**, who generated roughly **KZT 500 M in revenue per month**.
+### Assumptions for Operator X
 
-All economic parameters are kept in one file, [`config/economics.yaml`](../config/economics.yaml). To recalculate the case for a specific company, replace the values there; no code changes are needed.
+ARPU (average monthly revenue per subscriber) is 2,000 KZT, somewhere between the numbers above. When someone leaves, the operator loses about one ARPU every month after that.
 
-## 1.2 Business Question
+Monthly churn is 2.5% of the base. Operators don't publish this, so it's my assumption. With 10 M subscribers that's around 250 K people leaving per month, about 500 M KZT of monthly revenue.
 
-> Which subscribers should be included in this month's retention campaign to maximize **campaign profit** (retained revenue minus contact and bonus costs)?
+All of these numbers live in [`config/economics.yaml`](../config/economics.yaml). If someone wants to rerun it with real company figures, they only need to change that file.
 
-The churn model is a tool, not the goal. It ranks subscribers by churn risk, and the decision is then made in money terms: whom to call, whom to send an SMS with a bonus, and whom to leave alone.
+## Business question
 
-## 1.3 ML Problem Statement
+Which subscribers should go into this month's retention campaign so that the campaign makes the most profit (revenue we keep minus the cost of contacts and bonuses)?
 
-- **Unit:** a mobile subscriber.
-- **Target:** `Churn` = 1 if the subscriber left during the observation period after the data snapshot (the exact window will be confirmed from the Cell2Cell documentation in stage 2).
-- **Task type:** binary classification with probabilistic output (a calibrated probability is required because it enters the profit formula).
-- **Features:** service usage (minutes, calls, roaming), network quality (dropped and failed calls), customer care calls, revenue and its trend, tenure, handset, demographics.
-- **Monthly dynamics:** synthetic logs of calls, data traffic and payments built from Cell2Cell (stage 3).
-- **Constraint:** features use only information available before the prediction date, with no leakage from the future.
+The model itself isn't the goal. It ranks subscribers by churn risk, and then the decision is made in money: who gets a call, who gets an SMS with a bonus, and who is left alone.
 
-**Key data caveat.** The churn share in Cell2Cell (about 29%) is much higher than real monthly churn, because the sample was deliberately enriched with churners. Model probabilities must therefore be **adjusted to the real churn rate** (prior correction) before the economics are calculated; otherwise campaign profit will be heavily overstated.
+## ML problem
 
-## 1.4 Metrics
+- One row = one subscriber.
+- Target: `Churn` = 1 if the subscriber left 31–60 days after the snapshot (this is how Cell2Cell defines it).
+- Binary classification. I need a calibrated probability, not just a ranking, because the probability goes into the profit formula.
+- Features: usage (minutes, calls, roaming), network quality (dropped and blocked calls), care calls, revenue and how it changed, tenure, handset, demographics. Plus synthetic monthly logs from stage 3.
+- Only information known before the prediction date, nothing from the future.
 
-**ML metrics** (model comparison):
+One important thing about the data: about 29% of Cell2Cell subscribers churned, way more than a real 2.5% per month, because the sample was built with extra churners. So before doing the money calculation I have to adjust the probabilities to the real churn rate, otherwise the profit will look much better than it really is.
 
-| Metric | Why |
-|---|---|
-| PR-AUC | primary: classes are imbalanced, and quality in the high-risk "tail" matters most |
-| ROC-AUC | standard, for comparison with other work |
-| Lift@10% and Recall@10% | how many times more churners the top 10% by risk contains than average, and what share of all churners it covers; a campaign is always budget-constrained |
-| Brier score and calibration curve | probabilities are used in the profit calculation |
+## Metrics
 
-**Business metric** (threshold and campaign size selection): **expected retention campaign profit in KZT**.
+For comparing models:
 
-## 1.5 Retention Economics Model
+- PR-AUC, the main one. The classes are imbalanced, and what matters is how good the top of the list is.
+- ROC-AUC, mostly so it can be compared with other work.
+- Lift@10% and Recall@10%: how many more churners are in the top 10% than on average, and what share of all churners they cover. A campaign always has a budget, so the top of the list is what gets used.
+- Brier score and a calibration curve, since the probabilities go into the profit formula.
 
-Notation and starting assumptions (values come from `config/economics.yaml`; sensitivity to each is tested in stage 8):
+For the business side: expected campaign profit in KZT. This is what picks the threshold and the campaign size.
 
-| Parameter | Symbol | Value | Comment |
+## Economics
+
+Values from `config/economics.yaml`. In stage 8 I check how sensitive the result is to each of them.
+
+| Parameter | Symbol | Value | Note |
 |---|---|---|---|
-| ARPU | `ARPU` | KZT 2,000/month | market benchmark, tested over 1,800–3,000 |
-| Subscriber revenue margin | `m` | 60% | network costs are mostly fixed, so higher than EBITDA margin; tested over 40–80% |
-| Value horizon | `H` | 12 months | conservative |
-| Value of a retained subscriber | `V = ARPU · m · H` | ≈ KZT 14,400 | |
-| Contact cost | `C` | KZT 250 (agent call) or KZT 5 (SMS/push) | |
-| Bonus cost | `B` | KZT 1,000 | a discount or a data package |
-| Share of churners retained | `s` | 25% | |
-| Share of loyal subscribers who also take the bonus | `a` | 50% | for them the bonus is lost money |
+| ARPU | `ARPU` | 2,000 KZT/month | checked from 1,800 to 3,000 |
+| Margin on subscriber revenue | `m` | 60% | higher than EBITDA margin because network costs are mostly fixed; checked from 40% to 80% |
+| How long a kept subscriber is worth counting | `H` | 12 months | on the safe side |
+| Value of a kept subscriber | `V = ARPU · m · H` | ≈ 14,400 KZT | |
+| Contact cost | `C` | 250 KZT (call center) or 5 KZT (SMS/push) | |
+| Bonus cost | `B` | 1,000 KZT | discount or data package |
+| Share of churners we manage to keep | `s` | 25% | |
+| Share of loyal subscribers who also take the bonus | `a` | 50% | for them the bonus is just a loss |
 
-Expected profit from including a subscriber with churn probability `p` in the campaign:
+Expected profit from adding a subscriber with churn probability `p` to the campaign:
 
 ```
 profit(p) = p · s · (V − B)  −  (1 − p) · a · B  −  C
 ```
 
-A subscriber should be included only if `profit(p) > 0`. This gives a **probability threshold set by money, not by 0.5**. Under the assumptions above and with an agent call, the break-even threshold is about p ≈ 0.19.
+It only makes sense to contact someone if `profit(p) > 0`. So the threshold comes from money and not from 0.5. With these numbers and a call-center contact it's about p ≈ 0.19.
 
-**Example for 1,000 subscribers** (agent call):
+Example for 1,000 subscribers, call-center contact:
 
-| Who is targeted | Would churn | Retained | Gain from retained | Bonuses to loyal | Contacts | **Total** |
+| Who gets the offer | Would churn | Kept | Gain from kept | Bonuses to loyal | Contacts | Total |
 |---|---|---|---|---|---|---|
-| Random 1,000 (2.5% churn) | 25 | ≈ 6 | KZT 84 K | −KZT 488 K | −KZT 250 K | **≈ −KZT 650 K** |
-| Model top 1,000 (40% precision) | 400 | 100 | KZT 1,340 K | −KZT 300 K | −KZT 250 K | **≈ +KZT 790 K** |
+| Random 1,000 (2.5% churn) | 25 | ≈ 6 | 84 K | −488 K | −250 K | ≈ −650 K KZT |
+| Top 1,000 by the model (40% precision) | 400 | 100 | 1,340 K | −300 K | −250 K | ≈ +790 K KZT |
 
-Key business takeaway: **a retention campaign "for everyone" loses money, while the same campaign targeted by the model is profitable.** In stage 8 we build the profit curve by campaign size and find the optimum.
+So the same campaign loses money when it's sent to everyone and makes money when the model picks who gets it. In stage 8 I build the profit curve by campaign size and find the best size.
 
-## 1.6 Project Success Criteria
+## What I count as success
 
-1. The model clearly beats the baseline (logistic regression) on PR-AUC and Lift@10%.
-2. A business-friendly list of top churn drivers (SHAP) with concrete actions for each.
-3. The economic impact in KZT is calculated, with sensitivity analysis on the assumptions.
-4. The project is reproducible: `pip install -r requirements.txt`, download the data, run the notebooks in order.
+1. The model is clearly better than logistic regression on PR-AUC and Lift@10%.
+2. A list of main churn drivers (SHAP) that a business person can read, with an action for each.
+3. Campaign effect in KZT, with a sensitivity check on the assumptions.
+4. Anyone can reproduce it: install requirements, download the data, run the notebooks in order.
 
-## 1.7 Limitations
+## Limitations
 
-- The data comes from a US operator in the early 2000s, not a Kazakhstan one. We transfer the **approach**, not the specific numbers. Money calculations are done for the hypothetical Operator X with Kazakhstan market parameters.
-- Churn rate, margin and campaign response are assumptions. In a real project they come from CRM data and campaign A/B tests.
-- The monthly logs are synthetic. They demonstrate work with raw events and SQL, but conclusions about churn drivers rely primarily on the real Cell2Cell features.
-- The model shows **who** will churn, not **whom the campaign will actually retain**. The next step in a real company is uplift modeling on A/B test data. This is noted in the conclusions.
+- The data is from a US operator in the early 2000s, not from Kazakhstan. What carries over is the approach, not the exact numbers. The money is calculated for Operator X with Kazakhstan parameters.
+- Churn rate, margin and campaign response are assumptions. In a real company they would come from CRM data and past A/B tests.
+- The monthly logs are synthetic. They're there to show work with raw events and SQL, but the conclusions about churn drivers are based mainly on the real Cell2Cell features.
+- The model tells who is likely to leave, not who the campaign will actually keep. In a real company the next step would be an uplift model trained on A/B test data.

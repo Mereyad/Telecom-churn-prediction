@@ -87,6 +87,8 @@ Example for 1,000 subscribers, call-center contact:
 
 So the same campaign loses money when it's sent to everyone and makes money when the model picks who gets it. In stage 8 I build the profit curve by campaign size and find the best size.
 
+Note after stage 8: 40% precision was too optimistic. At a real 2.5% monthly churn the model's riskiest subscribers churn at 13-26%, so with these assumptions only a small campaign (about 1% of the base) pays off. The real numbers and what changes them are in [notebooks/08_campaign_economics.ipynb](../notebooks/08_campaign_economics.ipynb).
+
 ## What I count as success
 
 1. The model is clearly better than logistic regression on PR-AUC and Lift@10%.

@@ -17,11 +17,16 @@ campaign:
     operator_call: 250           # call-center agent call, KZT
     sms_push: 5                  # SMS or push notification, KZT
   bonus_cost: 1000               # cost of the retention bonus, KZT
-  save_rate: 0.25                # share of churners successfully retained
+  save_rate: 0.25                # share of churners retained by an SMS/push offer
+  save_rate_call: 0.35           # a personal call is more convincing than an SMS (my assumption)
   loyal_take_rate: 0.50          # share of loyal subscribers who also take the bonus
 
 sensitivity:                     # ranges for sensitivity analysis (stage 8)
   arpu_month: [1800, 3000]
   margin: [0.40, 0.80]
   save_rate: [0.10, 0.40]
+  save_rate_call: [0.25, 0.50]
   monthly_churn_rate: [0.015, 0.04]
+  bonus_cost: [500, 1500]
+  loyal_take_rate: [0.20, 0.70]
+

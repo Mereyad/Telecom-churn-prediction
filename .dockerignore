@@ -3,7 +3,7 @@ notebooks/
 reports/
 .venv/
 venv/
-**/_pycache_/
+**/__pycache__/
 **/.ipynb_checkpoints/
 models/*.pkl
 .git/

@@ -24,7 +24,7 @@ The case is a made-up "Operator X" in Kazakhstan with about 10 M subscribers. I 
 7. Churn drivers with SHAP, see [notebooks/07_shap_drivers.ipynb](notebooks/07_shap_drivers.ipynb). Done.
 8. Campaign economics: who to contact and how much it earns, see [notebooks/08_campaign_economics.ipynb](notebooks/08_campaign_economics.ipynb). Done.
 9. A/B test design for a pilot of the campaign, with a simulation, see [notebooks/09_ab_test.ipynb](notebooks/09_ab_test.ipynb). Done.
-10. Streamlit demo and a FastAPI service in Docker.
+10. Streamlit demo and a FastAPI service in Docker, see [app/](app/) and [api/](api/). Done.
 
 ## About the synthetic data
 
@@ -45,6 +45,44 @@ jupyter notebook notebooks/
 
 Put the CSV files into `data/raw/` first. Notebooks are numbered by stage and should be run in order.
 
+### Demo app
+
+![Demo](reports/figures/10_demo.png)
+
+```bash
+streamlit run app/app.py
+```
+
+Pick a subscriber and the app shows their churn risk for next month, whether they should get a call, an SMS or nothing (the stage 8 rule), and the top reasons behind the score. There's also a tab with this month's campaign plan and a "what if" tab where you can change tenure, handset age or usage and see the risk move. The app needs `data/processed/feature_mart.parquet`, so run notebooks 02-05 first.
+
+### API
+
+The trained model is saved as `models/churn_model.txt` (LightGBM text format, so it loads on any machine). After retraining in notebook 06, export it again with `python -m src.scoring`.
+
+```bash
+# without Docker
+uvicorn api.main:app --reload
+
+# with Docker, from the project root
+docker build -f api/Dockerfile -t churn-api .
+docker run -p 8000:8000 churn-api
+```
+
+Open http://localhost:8000/docs for the interactive docs. `POST /predict` takes a list of subscribers with their features (anything missing is treated as unknown) and returns for each one the churn probability, the action (`call`, `sms` or `none`), the expected profit of that action in KZT and the top 5 reasons. `GET /health` returns the thresholds currently in use.
+
+## What I'd say about the project in short
+
+- A churn model on its own isn't worth much. The useful output is a decision: who to contact, through which channel, and who to leave alone.
+- At a realistic churn rate of 2.5% a month, most of the money in a retention campaign is lost on bonuses for people who would have stayed anyway. The model's main value is cutting the list down to about 1% of the base.
+- The numbers I'm least sure about are the save rates and how many loyal people take the bonus. That's why the last step before a rollout is a pilot with a control group, not a bigger model.
+
+## Limitations
+
+- The data is from a US operator in the early 2000s. The approach transfers to Kazakhstan, the exact numbers don't.
+- Churn rate, margin, save rates and bonus take rate are assumptions in `config/economics.yaml`.
+- Monthly logs are synthetic. The model works just as well without them (stage 6), so the conclusions don't depend on them.
+- The model predicts who will leave, not who the offer will change. With real pilot data the next step would be an uplift model.
+
 ## Folders
 
 ```
@@ -55,8 +93,9 @@ sql/          feature queries
 config/       economic assumptions
 docs/         business problem and conclusions
 reports/      figures
+models/       trained model (LightGBM text file)
 app/          Streamlit demo
-api/          FastAPI service
+api/          FastAPI service and Dockerfile
 ```
 
 ## Ideas for later
@@ -64,4 +103,4 @@ api/          FastAPI service
 - Monthly scoring on Airflow
 - Drift monitoring with Evidently
 - Deploying the API to a cloud free tier
-- An uplift model, if I ever get data from a real campaign
+- An uplift model trained on the pilot data

@@ -1,0 +1,9 @@
+data/
+notebooks/
+reports/
+.venv/
+venv/
+**/_pycache_/
+**/.ipynb_checkpoints/
+models/*.pkl
+.git/
